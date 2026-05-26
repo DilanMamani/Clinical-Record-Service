@@ -1,0 +1,440 @@
+{
+  "info": {
+    "name": "Clinical Record Service — MediConnect",
+    "_postman_id": "clinical-record-service-mediconnect",
+    "description": "Microservicio de historial clínico electrónico. Puerto 4004. IDs de prueba incluidos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:4004", "type": "string" },
+    { "key": "patient_juan",  "value": "11111111-1111-1111-1111-111111111111", "type": "string" },
+    { "key": "patient_maria", "value": "22222222-2222-2222-2222-222222222222", "type": "string" },
+    { "key": "doctor_id",     "value": "33333333-3333-3333-3333-333333333333", "type": "string" },
+    { "key": "cita_juan",     "value": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔍 Health Check",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Historial Clínico — CRUD",
+      "item": [
+        {
+          "name": "POST /clinical-records — Crear historial",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/clinical-records", "host": ["{{base_url}}"], "path": ["clinical-records"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": \"PEGAR-UUID-PACIENTE-NUEVO\",\n  \"blood_type\": \"B+\",\n  \"allergies\": \"Aspirina, Polen\",\n  \"chronic_diseases\": \"Asma leve\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records — Error: sin patient_id (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/clinical-records", "host": ["{{base_url}}"], "path": ["clinical-records"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blood_type\": \"A+\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records — Error: historial ya existe (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/clinical-records", "host": ["{{base_url}}"], "path": ["clinical-records"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": \"{{patient_juan}}\",\n  \"blood_type\": \"O+\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/patient/:id — Historial completo Juan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/patient/{{patient_juan}}",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "patient", "{{patient_juan}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/patient/:id — Historial completo Maria",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/patient/{{patient_maria}}",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "patient", "{{patient_maria}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/patient/:id — Error: paciente no existe (404)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/patient/00000000-0000-0000-0000-000000000000",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "patient", "00000000-0000-0000-0000-000000000000"]
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/patient/:id/summary — Resumen Juan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/patient/{{patient_juan}}/summary",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "patient", "{{patient_juan}}", "summary"]
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/patient/:id/summary — Resumen Maria",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/patient/{{patient_maria}}/summary",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "patient", "{{patient_maria}}", "summary"]
+            }
+          }
+        },
+        {
+          "name": "PUT /clinical-records/:patientId — Actualizar Juan",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergies\": \"Penicilina, Ibuprofeno\",\n  \"chronic_diseases\": \"Hipertension arterial estadio 1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /clinical-records/:patientId — Actualizar grupo sanguineo Maria",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blood_type\": \"A+\",\n  \"chronic_diseases\": \"Diabetes tipo 2, Hipertension arterial\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📝 Notas Médicas",
+      "item": [
+        {
+          "name": "GET /clinical-records/:patientId/notes — Notas de Juan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "notes"]
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/:patientId/notes — Notas de Maria",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}", "notes"]
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/notes — Nota completa Juan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "notes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"note\": \"Paciente refiere mejoría. Presión arterial 128/82 mmHg. Se continua tratamiento.\",\n  \"diagnosis\": \"Hipertensión arterial controlada\",\n  \"appointment_id\": \"{{cita_juan}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/notes — Solo observacion sin diagnosis",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "notes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"note\": \"Se solicitan examenes: hemograma, perfil lipidico y glucemia en ayunas.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/notes — Nota Maria",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}", "notes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"note\": \"Paciente con glucosa en 180 mg/dL en control. Se ajusta dieta y se refuerza adherencia al tratamiento.\",\n  \"diagnosis\": \"Diabetes tipo 2 en seguimiento\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/notes — Error: sin note (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "notes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"diagnosis\": \"Sin nota de texto\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/notes — Error: sin doctor_id (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "notes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Nota sin doctor_id\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🩺 Diagnósticos",
+      "item": [
+        {
+          "name": "POST /clinical-records/:patientId/diagnoses — Diagnostico Juan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/diagnoses",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "diagnoses"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"diagnosis\": \"Hipertension arterial estadio 1\",\n  \"note\": \"Presion sostenida >130/80. Inicio de tratamiento farmacologico con Losartan 50mg.\",\n  \"appointment_id\": \"{{cita_juan}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/diagnoses — Diagnostico Maria",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}/diagnoses",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}", "diagnoses"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"diagnosis\": \"Diabetes mellitus tipo 2 descompensada\",\n  \"note\": \"Glucosa en ayunas 220 mg/dL. Se ajusta metformina a 1000mg cada 12h y se agrega glibenclamida 5mg.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/diagnoses — Solo diagnosis sin note",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/diagnoses",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "diagnoses"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"diagnosis\": \"Cefalea tensional\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/diagnoses — Error: sin diagnosis (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/diagnoses",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "diagnoses"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"note\": \"Solo nota sin diagnostico\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💊 Medicamentos",
+      "item": [
+        {
+          "name": "GET /clinical-records/:patientId/medications — Medicamentos Juan",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "medications"]
+            }
+          }
+        },
+        {
+          "name": "GET /clinical-records/:patientId/medications — Medicamentos Maria",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}", "medications"]
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/medications — Med indefinido Juan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "medications"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Losartan\",\n  \"dosage\": \"50mg\",\n  \"frequency\": \"Cada 24 horas\",\n  \"start_date\": \"2026-05-26\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/medications — Med con fecha fin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "medications"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Amoxicilina\",\n  \"dosage\": \"500mg\",\n  \"frequency\": \"Cada 8 horas con comida\",\n  \"start_date\": \"2026-05-26\",\n  \"end_date\": \"2026-06-02\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/medications — Insulina Maria",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}", "medications"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Insulina Glargina\",\n  \"dosage\": \"10 UI\",\n  \"frequency\": \"Una vez al dia por la noche\",\n  \"start_date\": \"2026-05-26\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/medications — Solo nombre minimo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_maria}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_maria}}", "medications"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Metformina\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /clinical-records/:patientId/medications — Error: sin name (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clinical-records/{{patient_juan}}/medications",
+              "host": ["{{base_url}}"],
+              "path": ["clinical-records", "{{patient_juan}}", "medications"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dosage\": \"100mg\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
