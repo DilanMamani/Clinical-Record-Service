@@ -18,4 +18,7 @@ router.post('/:patientId/diagnoses', ctrl.addDiagnosis);
 router.post('/:patientId/medications', ctrl.addMedication);
 router.get('/:patientId/medications', ctrl.getMedications);
 
+router.get('/:patientId/lab-results', ctrl.getLabResults);
+router.post('/:patientId/lab-results', ctrl.addLabResult);
+
 module.exports = router;

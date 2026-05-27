@@ -301,6 +301,39 @@ async function updateRecord(req, res) {
   res.json(rows[0]);
 }
 
+// GET /clinical-records/:patientId/lab-results
+async function getLabResults(req, res) {
+  const { patientId } = req.params;
+
+  const { rows } = await pool.query(
+    'SELECT * FROM lab_results WHERE patient_id = $1 ORDER BY received_at DESC',
+    [patientId]
+  );
+
+  res.json(rows);
+}
+
+// POST /clinical-records/:patientId/lab-results
+async function addLabResult(req, res) {
+  const { patientId } = req.params;
+  const { lab_name, test_name, result_value, result_unit, reference_range } = req.body;
+
+  if (!test_name || !result_value) {
+    return res.status(400).json({ error: 'test_name y result_value son requeridos' });
+  }
+
+  const { rows } = await pool.query(
+    `INSERT INTO lab_results (patient_id, lab_name, test_name, result_value, result_unit, reference_range)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+    [patientId, lab_name || 'Laboratorio', test_name, result_value, result_unit || null, reference_range || null]
+  );
+
+  await auditLog('LAB_RESULT_REGISTRADO', 'lab_result', rows[0].id,
+    `Resultado de laboratorio "${test_name}" registrado para paciente ${patientId}`);
+
+  res.status(201).json(rows[0]);
+}
+
 module.exports = {
   createRecord,
   getRecordByPatient,
@@ -311,4 +344,6 @@ module.exports = {
   addMedication,
   getMedications,
   updateRecord,
+  getLabResults,
+  addLabResult,
 };
